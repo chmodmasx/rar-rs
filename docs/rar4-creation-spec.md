@@ -11,15 +11,15 @@ rar-rs 支持创建 RAR 1.5 / 2.x / 3.x-4.x（unp_ver
 
 ### 功能
 
-| 功能                                                                                             | 状态 |
-| ------------------------------------------------------------------------------------------------ | ---- |
+| 功能                                                                                                                 | 状态 |
+| -------------------------------------------------------------------------------------------------------------------- | ---- |
 | 单卷创建、STORE、LZSS+Huffman m1-m5、Solid（`-s`）、成员级加密（`-p`）、多卷（`-v`）、CLI `-ma4`、`-md` 固定宽度窗口 | ✅   |
-| PPMd 编码（`-m4`/`-m5`）                                                                         | ✅   |
-| 头加密（`-hp`）                                                                                  | ✅   |
-| 自动 VM 过滤器（E8/E8E9/Delta/Audio 探测 + RGB/Itanium 编码），solid 链内同样生效                | ✅   |
-| 内联恢复记录（NEWSUB 0x7a RR）写/修                                                              | ✅   |
-| 多文件并行 batch                                                                                 | ✅   |
-| solid 链 PPMd 模型延续（0x87 头）                                                                | ✅   |
+| PPMd 编码（`-m4`/`-m5`）                                                                                             | ✅   |
+| 头加密（`-hp`）                                                                                                      | ✅   |
+| 自动 VM 过滤器（E8/E8E9/Delta/Audio 探测 + RGB/Itanium 编码），solid 链内同样生效                                    | ✅   |
+| 内联恢复记录（NEWSUB 0x7a RR）写/修                                                                                  | ✅   |
+| 多文件并行 batch                                                                                                     | ✅   |
+| solid 链 PPMd 模型延续（0x87 头）                                                                                    | ✅   |
 
 > PPMd 不是独立开关：`-m0` = STORE（WinRAR 定义）；PPMd 由 RAR29 编码器在
 > `-m4`/`-m5`（非 solid）按候选竞争，solid 链内作为与 LZ 并行的模型链、赢者推进
@@ -84,8 +84,9 @@ ArchiveWriter::close()
   更大），目录写 `0x30`（无数据）但同样带 `FHD_SOLID`；链首之后每个成员都带
   `FHD_SOLID`（官方 6.23 `-ma4 -s` 实测；对拍见
   `create_rar4_solid_never_stores_or_breaks`）。RAR 2.x/1.5 仍保留 STORE 短路
-  （0x33 之外的旧格式，另见 `rar4_solid_store_fallback`）。这条曾是我们相对官方的
-  ratio 差异，2026-11-22 已对齐。
+  （0x33 之外的旧格式，另见
+  `rar4_solid_store_fallback`）。这条曾是我们相对官方的 ratio 差异，2026-11-22
+  已对齐。
 - CRC16：标准 CRC-32 截断为 16 位，存储在块的前 2 字节
 - head_type：MARK_HEAD(0x72) / MAIN_HEAD(0x73) / FILE_HEAD(0x74) /
   ENDARC_HEAD(0x7b)
@@ -141,11 +142,11 @@ RAR2 成员是**LZ 块序列**：块以主表符号 269（end-of-block）结束�
 这两个寄存器本来就不随块边界重置，所以与单块路径压缩率一致。因此**大成员产物
 与单块路径不同**（多块/多表），两者都被官方 UnRAR 7.23 接受。
 
-`parallel` 下 ≥4 MiB 的成员（含 solid，每块 2 MiB）改走 `codec/legacy/rar20_encoder.rs::encode_member_blocks`：
-每块独立分析（每块 fresh `ParseState`，块窗口取 `history ++ input[..块首]` 的末尾）、
-建表与写块按块序串行，块分析在压缩池上并行；产物与串行块循环逐字节相同
-（契约 `block_mt_matches_sequential`）。v15 是单连续自适应流、无块边界，保持
-单线程。
+`parallel` 下 ≥4 MiB 的成员（含 solid，每块 2 MiB）改走
+`codec/legacy/rar20_encoder.rs::encode_member_blocks`： 每块独立分析（每块 fresh
+`ParseState`，块窗口取 `history ++ input[..块首]` 的末尾）、
+建表与写块按块序串行，块分析在压缩池上并行；产物与串行块循环逐字节相同 （契约
+`block_mt_matches_sequential`）。v15 是单连续自适应流、无块边界，保持 单线程。
 
 ≥ 64 MiB 的成员统一走 spill 流式：v29 = LZ 流式引擎、v20 = 上面的窗口多块、 v15
 与 RAR13 = `Unpack15Encoder::encode_member_streaming`（v15 本来是整成员单遍
@@ -208,8 +209,9 @@ rar a -ma4 -v1m archive.rar file1 file2
   `V29`，字段原名 `format_version`，2026-09 与 `WriterOptions::compression`
   统一）
 - RAR4 不兼容的选项（quick_open、blake2、owner/streams、RAR5/RAR7 字典日志）在
-  `-ma4` 时报错；`-md` 改为设置 RAR4 固定宽度窗口（64 KiB–4 MiB，按成员集需要封顶，
-  官方 `-md` 只降不升）；内联 RR（`-rr`）、头加密（`-hp`）与 `.rev`
+  `-ma4` 时报错；`-md` 改为设置 RAR4 固定宽度窗口（64 KiB–4
+  MiB，按成员集需要封顶， 官方 `-md` 只降不升）；内联
+  RR（`-rr`）、头加密（`-hp`）与 `.rev`
   恢复卷（`-rv`/`rv`/`rc`，2026-09）**已支持**
 
 ## 测试策略

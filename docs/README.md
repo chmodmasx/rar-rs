@@ -30,7 +30,7 @@
 | 下一步 / 现状 / 开放议题 / 已知小差异         | [`../PLAN.md`](../PLAN.md)                                                                                             |
 | 磁盘格式（字节级）                            | [`FORMAT_RAR5_RAR7.html`](FORMAT_RAR5_RAR7.html)                                                                       |
 | 架构决策                                      | [`adr/`](adr/)                                                                                                         |
-| 压缩性能契约与已否决方向                      | [`../PLAN.md`](../PLAN.md)「性能」段                                                                                    |
+| 压缩性能契约与已否决方向                      | [`../PLAN.md`](../PLAN.md)「性能」段                                                                                   |
 | 测试怎么跑 / 耗时                             | [`testing.md`](testing.md)                                                                                             |
 | fuzz 目标                                     | [`../fuzz/README.md`](../fuzz/README.md)                                                                               |
 | 跨层依赖边界（自动生成快照）                  | [`dependency-matrix.txt`](dependency-matrix.txt)（由 `tests/dependency_matrix.rs` 校验）                               |
